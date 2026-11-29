@@ -1,3 +1,4 @@
+import React from "react";
 import { useState } from "react";
 import { RoutesEnum } from "../../routsEnum";
 import SearchBar from "../../components/Shared/SearchBar";

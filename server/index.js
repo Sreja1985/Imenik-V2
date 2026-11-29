@@ -4,6 +4,7 @@ import { LocationRoute } from "./Routes/LocationRoute.js";
 import { HeadquartersRoute } from "./Routes/HeadquartersRoute.js";
 import { DepartmentRoute } from "./Routes/DepartmentRoute.js";
 import { NumberRoute } from "./Routes/NumberRoute.js";
+import { UsersRoute } from "./Routes/UsersRoute.js";
 import Jwt from "jsonwebtoken";
 import cookieParser from "cookie-parser";
 
@@ -22,7 +23,7 @@ app.use('/location', LocationRoute)
 app.use('/headquarter', HeadquartersRoute)
 app.use('/department', DepartmentRoute)
 app.use('/number', NumberRoute)
-app.use('/login', LocationRoute)
+app.use('/login', UsersRoute)
 app.use(express.static('Public'))
 /*
 const verifyUser = (req, res, next) => {
