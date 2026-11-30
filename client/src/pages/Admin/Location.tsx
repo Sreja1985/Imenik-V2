@@ -44,7 +44,7 @@ function Location() {
   // Update location: set the selected location ID and navigate
   const updateLocation = (id: any) => {
     setSelectedLocationId(id); 
-    navigate(`${RoutesEnum.UPDATE_LOCATION_URL}/${id}`);
+    navigate(`${RoutesEnum.ADMIN_UPDATE_LOCATION_URL}/${id}`);
   };
 
   // Set a location as inactive

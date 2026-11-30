@@ -52,7 +52,7 @@ function SingleNumber() {
 
   const updateNumber = (id: string) => {
     console.log(`Navigating to update number with ID: ${id}`);
-    navigate(`${RoutesEnum.UPDATE_NUMBER_URL}/${id}`);
+    navigate(`${RoutesEnum.ADMIN_UPDATE_NUMBER_URL}/${id}`);
   };
 
   const handleInActiveNumber = async (id: string) => {

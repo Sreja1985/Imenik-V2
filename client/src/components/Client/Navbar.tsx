@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { MenuItems } from './MenuItems';
+import { getMenuItems, MenuItem } from './MenuItems';
 import { Link, NavLink } from 'react-router-dom';
 import { FaBars, FaTimes } from 'react-icons/fa'; // Import the icons
+import { useLoginContext } from '../../context/login.context';
 
 function Navbar() {
     const [clicked, setClicked] = useState(false);   
+    const { isAuthenticated } = useLoginContext();
+const menuItems = getMenuItems(isAuthenticated);
 
     return (
         <nav className='NavbarItems'>
@@ -20,7 +23,7 @@ function Navbar() {
             </div>
 
             <ul className={clicked ? 'nav__menu active' : 'nav__menu'}>
-                {MenuItems.map((item, index) => {
+                {menuItems.map((item, index) => {
                     return(
                         <li key={index}>
                             <NavLink 

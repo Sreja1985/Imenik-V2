@@ -1,38 +1,31 @@
-import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { RoutesEnum } from "../../routsEnum";
+import { useLoginContext } from "../../context/login.context";
 import "../../styles/Forms.css";
-import axios from "axios";
-import { useState } from "react";
 
 function LoginForm() {
-
   const [values, setValues] = useState({
     username: "",
     password: "",
   });
-  const [error, setError] = useState(null);
-  const navigate = useNavigate();
-  axios.defaults.withCredentials = true;
 
-  const handleSubmit = (event: any) => {
-    event.preventDefault()
-    axios.post('http://localhost:3000/auth/adminlogin', values) // localStorage.setItem("valid", JSON.stringify(true));
-    .then(result => {
-      if (result.data.loginStatus) {
-        localStorage.setItem("valid", "true");
-        navigate('/dashboard');
-      } else {
-        setError(result.data.Error);
-      }
-      
-    })
-    .catch(err => console.log(err))
-}
+  const { loginUser, loading, error } = useLoginContext();
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await loginUser(values);
+  };
 
   return (
-    <div className="container-fluid">
-      <form className="mx-auto" onSubmit={handleSubmit}>
+    <div className="container">
+      <form className="form-admin" onSubmit={handleSubmit}>
+        {error && (
+          <div className="alert alert-danger mt-3" role="alert">
+            {error}
+          </div>
+        )}
+
         <div className="col-sm-12 form-group mt-4">
           <label htmlFor="userName" className="form-label">
             Korisničko ime<span className="required">*</span>
@@ -43,13 +36,15 @@ function LoginForm() {
               className="form-control"
               name="username"
               id="userName"
-              aria-describedby="emailHelp"
+              value={values.username}
               onChange={(e) =>
                 setValues({ ...values, username: e.target.value })
               }
+              required
             />
           </div>
         </div>
+
         <div className="col-sm-12 form-group">
           <label htmlFor="password" className="form-label">
             Lozinka<span className="required">*</span>
@@ -60,22 +55,27 @@ function LoginForm() {
               className="form-control"
               name="password"
               id="password"
+              value={values.password}
               onChange={(e) =>
                 setValues({ ...values, password: e.target.value })
               }
+              required
             />
           </div>
         </div>
+
         <div className="col-sm-12 form-group mt-5">
           <div className="d-flex justify-content-between">
-            <button type="submit" className="btn btn-primary  btn-md ">
-              Prijava
+            <button
+              type="submit"
+              className="btn btn-primary "
+              disabled={loading}
+            >
+              {loading ? "Prijava..." : "Prijava"}
             </button>
-            <button type="button" className="btn btn-secondary  btn-md ">
-              <Link to={RoutesEnum.ROOT} className="link">
-                Odustani
-              </Link>
-            </button>
+            <Link to={RoutesEnum.ROOT} className="btn btn-secondary btn-md link-button">
+              Odustani
+            </Link>
           </div>
         </div>
       </form>

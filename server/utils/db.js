@@ -1,16 +1,18 @@
-import mysql from 'mysql2/promise';
+import mysql from "mysql2/promise";
 
-const con = await mysql.createConnection({
+let con;
+
+try {
+  con = await mysql.createConnection({
     host: "localhost",
     user: "root",
     password: "root",
-    database: "phonebook"
-});
-
-try {
-    console.log("Connected");
+    database: "phonebook",
+  });
+  await con.ping();
+  console.log("Connected to MySQL database 'phonebook'");
 } catch (err) {
-    console.log("Connection error: " + err.message);
+  console.error("Connection error:", err.message);
 }
 
 export default con;

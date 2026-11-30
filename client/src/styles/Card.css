@@ -80,16 +80,16 @@
     flex-shrink: 0; /* Ne dopustite da se gumbi skupljaju */
     margin-left: auto; /* Održava gumbe desno, automatski gurajući podatke lijevo */
 }
-  button {
-    flex: 1; /* Flexible button width */
-    padding: 10px 15px; /* Button padding */
-    border: none; /* Remove default border */
-    border-radius: 5px; /* Rounded corners */
-    /*background-color: #4CAF50; /* Button color */
-    color: white; /* Button text color */
-    cursor: pointer; /* Pointer on hover */
-    margin: 0 5px; /* Space between buttons */
-  }
+ .card-buttons button {
+  flex: 1; /* Flexible button width */
+  padding: 10px 15px; /* Button padding */
+  border: none; /* Remove default border */
+  border-radius: 5px; /* Rounded corners */
+  /*background-color: #4CAF50; /* Button color */
+  color: white; /* Button text color */
+  cursor: pointer; /* Pointer on hover */
+  margin: 0 5px; /* Space between buttons */
+}
   
   /*button:hover {
     background-color: #45a049; 

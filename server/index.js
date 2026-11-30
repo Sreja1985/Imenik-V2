@@ -23,7 +23,7 @@ app.use('/location', LocationRoute)
 app.use('/headquarter', HeadquartersRoute)
 app.use('/department', DepartmentRoute)
 app.use('/number', NumberRoute)
-app.use('/login', UsersRoute)
+app.use("/auth", UsersRoute);
 app.use(express.static('Public'))
 /*
 const verifyUser = (req, res, next) => {

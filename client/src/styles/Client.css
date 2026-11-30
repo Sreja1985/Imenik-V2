@@ -5,19 +5,29 @@
 
 
 body {
-  background-color: darkgrey;
+   background-color: white; 
+  
 }
-
+/*
 .page {
   margin-top: 4rem;
   display: flex;
-  justify-content: center; /* Center horizontally */
-  align-items: center; /* Center vertically */
-  /*height: 90vh; /* Full viewport height, or adjust as needed */
+  justify-content: center;
+  align-items: center;
+  height: 90vh;
   padding: 8rem 6rem;
   color: black;
 }
-
+*/
+.page {
+  margin-top: 4rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60vh;
+  padding: 4rem 2rem;
+  color: black;
+}
 @media screen and (max-width: 992px) {
   .page {
     padding: 6rem 4rem;

@@ -1,7 +1,7 @@
 .footer {
     padding: 1rem 6rem;
     color: #333;
-    margin-top: 4rem; /* Adds space above the footer */
+    margin-top: 6rem; /* Adds space above the footer */
     text-align: center; /* Centers text within the footer */
     width: 100%; /* Ensures the footer spans the full width of the screen */
     display: flex; /* Use Flexbox layout */

@@ -5,8 +5,7 @@ import LoginForm from "../../components/Client/LoginForm";
 import "../../styles/Client.css";
 function Login() {
   return (
-   /* <section className="page">*/
-    <section className="d-flex justify-content-center align-items-center vh-100">
+    <section className="page">
       <LoginForm />
     </section>
   );

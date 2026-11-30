@@ -8,7 +8,6 @@ import Login from "./Login";
 import SearchByNumber from "./SearchByNumber";
 import SearchByName from "./SearchByName";
 
-
 function Client() {
   return (
     <>
@@ -16,7 +15,10 @@ function Client() {
       <Routes>
         <Route path={RoutesEnum.LOGIN_URL} element={<Login />} />
         <Route path={RoutesEnum.ROOT} element={<SearchByNumber />} />
-        <Route path={RoutesEnum.SEARCH_DEPARTMENT_URL} element={<SearchByName />} />
+        <Route
+          path={RoutesEnum.SEARCH_DEPARTMENT_URL}
+          element={<SearchByName />}
+        />
       </Routes>
       <Footer />
     </>

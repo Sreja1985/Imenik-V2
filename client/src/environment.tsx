@@ -12,8 +12,13 @@ export const environment = {
   backendServer: "http://localhost:3001",
 
   ///METHODS///
+  // AUTH
+  login: "/auth/login",
+  logout: "/auth/logout",
+  verify: "/auth/verify",
 
   //GET
+ 
   getLocation: "/location",
   getHeadquarter: "/headquarter",
   getDepartment: "/department",

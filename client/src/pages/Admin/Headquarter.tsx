@@ -36,7 +36,7 @@ function Headquarter() {
 
   const updateHeadquarter = (id: any) => {
     setSelectedHeadquarterId(id);
-    navigate(`${RoutesEnum.UPDATE_HEADQUOTERS_URL}/${id}`);
+    navigate(`${RoutesEnum.ADMIN_UPDATE_HEADQUOTERS_URL}/${id}`);
   };
 
   const handleFilter = (searchTerm: string) => {

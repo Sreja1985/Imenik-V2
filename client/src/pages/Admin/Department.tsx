@@ -29,7 +29,7 @@ function Department() {
 
   const updateDepartment = (id: string) => {
     setSelectedDepartmentId(id);
-    navigate(`${RoutesEnum.UPDATE_DEPARTMENT_URL}/${id}`);
+    navigate(`${RoutesEnum.ADMIN_UPDATE_DEPARTMENT_URL}/${id}`);
   };
 
   const handleSubmit = async (newDepartment: {
@@ -94,7 +94,7 @@ function Department() {
       refreshDepartment();
     }, 500);
 
-    return () => clearInterval(interval);
+    return () => clearInterval(interval); 
   }, []);
 
   return (

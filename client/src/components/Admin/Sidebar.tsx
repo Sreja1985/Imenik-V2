@@ -1,6 +1,5 @@
-import React from "react";
-import { useState } from "react";
-import { RoutesEnum } from "../../routsEnum";
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   BsCart3,
   BsXCircleFill,
@@ -13,7 +12,8 @@ import {
   BsGeoAltFill,
 } from "react-icons/bs";
 import { FaPowerOff } from "react-icons/fa";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { RoutesEnum } from "../../routsEnum";
+import { useLoginContext } from "../../context/login.context";
 
 interface SidebarProps {
   openSidebarToggle: boolean;
@@ -23,14 +23,34 @@ interface SidebarProps {
 function Sidebar({ openSidebarToggle, OpenSidebar }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
+  const { logoutUser } = useLoginContext();
+  const [loggingOut, setLoggingOut] = useState(false);
 
-  // Define the active route based on the current pathname
   const getActiveClass = (path: string) =>
     location.pathname === path ? "active" : "";
 
-  // Function to handle navigation and setting active state
-  const handleNavigation = (path: string) => {
-    navigate(path); // Navigate to the desired route
+  const handleItemClick = (
+    e: React.MouseEvent<HTMLLIElement>,
+    path: string
+  ) => {
+    e.preventDefault();
+    navigate(path);
+  };
+
+  const handleLogoutClick = async (
+    e: React.MouseEvent<HTMLLIElement | HTMLAnchorElement>
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+    try {
+      await logoutUser();
+    } finally {
+      setLoggingOut(false);
+      navigate(RoutesEnum.ROOT, { replace: true });
+    }
   };
 
   return (
@@ -50,65 +70,95 @@ function Sidebar({ openSidebarToggle, OpenSidebar }: SidebarProps) {
       <ul className="sidebar-list">
         <li
           className={`sidebar-list-item ${getActiveClass(
-            RoutesEnum.DASHBORD_URL
+            RoutesEnum.DASHBOARD_URL
           )}`}
-          onClick={() => handleNavigation(RoutesEnum.DASHBORD_URL)}
+          onClick={(e) => handleItemClick(e, RoutesEnum.DASHBOARD_URL)}
         >
-          <Link to={RoutesEnum.DASHBORD_URL}>
+          <Link to={RoutesEnum.DASHBOARD_URL} onClick={(e) => e.preventDefault()}>
             <BsGrid1X2Fill className="icon" /> Dashboard
           </Link>
         </li>
         <li
-          className={`sidebar-list-item ${getActiveClass(RoutesEnum.NUMBER_URL)}`}
-          onClick={() => handleNavigation(RoutesEnum.NUMBER_URL)}
+          className={`sidebar-list-item ${getActiveClass(
+            RoutesEnum.ADMIN_NUMBER_URL
+          )}`}
+          onClick={(e) => handleItemClick(e, RoutesEnum.ADMIN_NUMBER_URL)}
         >
-          <Link to={RoutesEnum.NUMBER_URL}>
+          <Link
+            to={RoutesEnum.ADMIN_NUMBER_URL}
+            onClick={(e) => e.preventDefault()}
+          >
             <BsFillTelephoneFill className="icon" /> Broj
           </Link>
         </li>
         <li
-          className={`sidebar-list-item ${getActiveClass(RoutesEnum.PHONEBOOK_URL)}`}
-          onClick={() => handleNavigation(RoutesEnum.PHONEBOOK_URL)}
+          className={`sidebar-list-item ${getActiveClass(
+            RoutesEnum.ADMIN_PHONEBOOK_URL
+          )}`}
+          onClick={(e) => handleItemClick(e, RoutesEnum.ADMIN_PHONEBOOK_URL)}
         >
-          <Link to={RoutesEnum.PHONEBOOK_URL}>
+          <Link
+            to={RoutesEnum.ADMIN_PHONEBOOK_URL}
+            onClick={(e) => e.preventDefault()}
+          >
             <BsJournalBookmarkFill className="icon" /> Imenik
           </Link>
         </li>
         <li
-          className={`sidebar-list-item ${getActiveClass(RoutesEnum.DEPARTMENT_URL)}`}
-          onClick={() => handleNavigation(RoutesEnum.DEPARTMENT_URL)}
+          className={`sidebar-list-item ${getActiveClass(
+            RoutesEnum.ADMIN_DEPARTMENT_URL
+          )}`}
+          onClick={(e) => handleItemClick(e, RoutesEnum.ADMIN_DEPARTMENT_URL)}
         >
-          <Link to={RoutesEnum.DEPARTMENT_URL}>
+          <Link
+            to={RoutesEnum.ADMIN_DEPARTMENT_URL}
+            onClick={(e) => e.preventDefault()}
+          >
             <BsFillGrid3X3GapFill className="icon" /> Odjeli
           </Link>
         </li>
         <li
-          className={`sidebar-list-item ${getActiveClass(RoutesEnum.HEADQUOTERS_URL)}`}
-          onClick={() => handleNavigation(RoutesEnum.HEADQUOTERS_URL)}
+          className={`sidebar-list-item ${getActiveClass(
+            RoutesEnum.ADMIN_HEADQUOTERS_URL
+          )}`}
+          onClick={(e) => handleItemClick(e, RoutesEnum.ADMIN_HEADQUOTERS_URL)}
         >
-          <Link to={RoutesEnum.HEADQUOTERS_URL}>
+          <Link
+            to={RoutesEnum.ADMIN_HEADQUOTERS_URL}
+            onClick={(e) => e.preventDefault()}
+          >
             <BsGridFill className="icon" /> KZOS
           </Link>
         </li>
         <li
-          className={`sidebar-list-item ${getActiveClass(RoutesEnum.LOCATION_URL)}`}
-          onClick={() => handleNavigation(RoutesEnum.LOCATION_URL)}
+          className={`sidebar-list-item ${getActiveClass(
+            RoutesEnum.ADMIN_LOCATION_URL
+          )}`}
+          onClick={(e) => handleItemClick(e, RoutesEnum.ADMIN_LOCATION_URL)}
         >
-          <Link to={RoutesEnum.LOCATION_URL}>
+          <Link
+            to={RoutesEnum.ADMIN_LOCATION_URL}
+            onClick={(e) => e.preventDefault()}
+          >
             <BsGeoAltFill className="icon" /> Lokaliteti
           </Link>
         </li>
         <li
-          className={`sidebar-list-item ${getActiveClass(RoutesEnum.USERS_URL)}`}
-          onClick={() => handleNavigation(RoutesEnum.USERS_URL)}
+          className={`sidebar-list-item ${getActiveClass(
+            RoutesEnum.ADMIN_USERS_URL
+          )}`}
+          onClick={(e) => handleItemClick(e, RoutesEnum.ADMIN_USERS_URL)}
         >
-          <Link to={RoutesEnum.USERS_URL}>
+          <Link
+            to={RoutesEnum.ADMIN_USERS_URL}
+            onClick={(e) => e.preventDefault()}
+          >
             <BsPeopleFill className="icon" /> Korisnici
           </Link>
         </li>
-        <li className={`sidebar-list-item ${getActiveClass("/logout")}`}>
-          <Link to="/logout">
-            <FaPowerOff className="icon" /> Odjava
+        <li className="sidebar-list-item" onClick={handleLogoutClick}>
+          <Link to={RoutesEnum.ROOT} onClick={handleLogoutClick}>
+            <FaPowerOff className="icon" /> {loggingOut ? "Odjava..." : "Odjava"}
           </Link>
         </li>
       </ul>

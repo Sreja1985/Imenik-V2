@@ -1,17 +1,33 @@
 form {
   max-width: auto; /* Optional: limits the form width */
   padding: 10px;
-  /*background-color: #fff;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Optional: adds a subtle shadow */
   border-radius: 10px; /* Optional: rounded corners */
 }
 
+.container {
+  width: 100%;
+  max-width: 600px; /* ili npr. 700px ako želiš širu formu */
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch; /* umjesto center, da se .form-admin može raširiti */
+}
+
 .form-admin {
-  background-color: #fff;
+  width: 100%;
+  max-width: 90%; /* povećaj npr. na 600px ako ti je 500px premalo */
+  margin: 0 auto;
+  background-color: #eee0e0;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-  max-width: 500px;
   color: black;
 }
+.form-admin .form-label {
+  display: inline-block;
+  margin-top: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+
 
 .link-button {
   text-decoration: none;
