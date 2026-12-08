@@ -4,7 +4,7 @@ import { RoutesEnum } from "../../routsEnum";
 import "../../styles/Client.css";
 import { useLocationContext } from "../../context/location.context";
 import Card from "../../components/Shared/Card";
-import ModalComponent from "../../components/Admin/Modals/ModalComponent";
+import ModalComponent, { closeModal } from "../../components/Admin/Modals/ModalComponent";
 import AddLocationForm from "../../components/Admin/Forms/AddLocationForm";
 
 function Location() {
@@ -28,7 +28,7 @@ function Location() {
   }) => {
     
     // 1. Poziv funkcije za dodavanje (pretpostavljamo da je ova funkcija asinkrona)
-    await addLocation({ 
+    const success = await addLocation({ 
       id: "", 
       locality_name: newLocation.locality_name,
       locality_color: newLocation.locality_color,
@@ -37,6 +37,8 @@ function Location() {
     
     // 2. KLJUČNI KORAK: Osvježi listu iz konteksta (ponovno dohvaćanje podataka)
     await refreshLocation(); 
+
+    if (success) closeModal();
     
     console.log("Location added and list refreshed:", newLocation);
   };

@@ -19,6 +19,7 @@ export const RoutesEnum = {
   ADMIN_DELETED_NUMBERS_URL: "/dashboard/izbrisani-bojevi",
   ADMIN_UPDATE_DELETED_NUMBER_URL: "/dashboard/promjena-izbrisanog-broja",
   ADMIN_USERS_URL: "/dashboard/korisnici",
+  ADMIN_UPDATE_USER_URL: "/dashboard/promjena-korisnika",
 
   // Stari nazivi zadržani zbog kompatibilnosti s klijentskim dijelom
   /*

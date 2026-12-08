@@ -18,7 +18,7 @@ export const environment = {
   verify: "/auth/verify",
 
   //GET
- 
+  getUsers: "/users",
   getLocation: "/location",
   getHeadquarter: "/headquarter",
   getDepartment: "/department",
@@ -29,12 +29,14 @@ export const environment = {
   addHeadquarter: "/headquarter/add",
   addDepartment: "/department/add",
   addNumber: "/number/add",
+  addUser: "/users/add",
 
   //UPDATE
   setLocation: "/location/update",
   setHeadquarter: "/headquarter/update",
   setDepartment: "/department/update",
   setNumber: "/number/update",
+  setUser: "/users/update",
  
 
   //UPDATE VISIBLE/INVISIBLE
@@ -52,6 +54,9 @@ export const environment = {
   setNumberVisible: "/number/visible",
   setNumberDeleted: "/number/delete",
   setNumberReturned: "/number/return",
+  //User
+  setUserUnVisible: "/users/invisible",
+  setUserVisible: "/users/visible",
  
 
   //COUNTERS

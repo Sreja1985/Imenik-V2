@@ -9,6 +9,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import { DepartmentProvider } from "./context/department.context";
 import { NumberProvider } from "./context/number.context";
+import { UserProvider } from "./context/user.context";
 import { LoginProvider } from "./context/login.context";
 
 const root = ReactDOM.createRoot(
@@ -22,7 +23,9 @@ root.render(
         <HeadquarterProvider>
           <LocationProvider>
             <LoginProvider>
-              <App />
+              <UserProvider>
+                <App />
+              </UserProvider>
             </LoginProvider>
           </LocationProvider>
         </HeadquarterProvider>

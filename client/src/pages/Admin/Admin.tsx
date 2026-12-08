@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import Users from "./Users";
+import UpdateUser from "./UpdateUser";
 import { Route, Routes } from "react-router-dom";
 import "../../styles/Admin.css";
 import Header from "../../components/Admin/Header";
@@ -37,8 +39,10 @@ function Admin() {
   <Route path={toAdminRelativePath(RoutesEnum.ADMIN_NUMBER_URL)} element={<SingleNumber />} />
   <Route path={toAdminRelativePath(RoutesEnum.ADMIN_PHONEBOOK_URL)} element={<PhoneNumbers />} />
   <Route path={toAdminRelativePath(RoutesEnum.ADMIN_DEPARTMENT_URL)} element={<Department />} />
-  <Route path={toAdminRelativePath(RoutesEnum.ADMIN_HEADQUOTERS_URL)} element={<Headquarter />} />
+  <Route path={toAdminRelativePath(RoutesEnum.ADMIN_HEADQUOTERS_URL)} element={<Headquarter />} />  
   <Route path={toAdminRelativePath(RoutesEnum.ADMIN_LOCATION_URL)} element={<Location />} />
+  <Route path={toAdminRelativePath(RoutesEnum.ADMIN_USERS_URL)} element={<Users />} />
+  <Route path={`${toAdminRelativePath(RoutesEnum.ADMIN_UPDATE_USER_URL)}/:id`} element={<UpdateUser />} />
   <Route path={`${toAdminRelativePath(RoutesEnum.ADMIN_UPDATE_LOCATION_URL)}/:id`} element={<UpdateLocation />} />
   <Route path={`${toAdminRelativePath(RoutesEnum.ADMIN_UPDATE_HEADQUOTERS_URL)}/:id`} element={<UpdateHeadquarter />} />
   <Route path={`${toAdminRelativePath(RoutesEnum.ADMIN_UPDATE_DEPARTMENT_URL)}/:id`} element={<UpdateDepartment />} />

@@ -55,7 +55,7 @@ const NumberCard: React.FC<NumberCardProps> = ({
     <div className="card-container">
       <div
         className={`card-row ${
-          isDeleted ? "deleted" : isActive ? "active" : "inactive"
+          isDeleted ? "deleted" : isActive ? "" : "inactive"
         }`}
       >
         {locality && <div className="card-data data-locality">{locality}</div>}

@@ -43,9 +43,11 @@ export const useLocation = () => {
       const addedLocation = res.data;
       setLocation(prev => [...prev, addedLocation]);
       console.log("Location added successfully:", addedLocation);
+return true;
     } catch (err: any) {
       setError(err.message);
       console.error("Error adding location:", err);
+return false;
     } finally {
       setLoading(false);
     }

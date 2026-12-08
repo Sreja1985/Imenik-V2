@@ -11,6 +11,15 @@ interface ModalComponentProps {
   onPrimaryButtonClick: () => void; // Function to handle primary button click
 }
 
+// Zatvara modal klikom na njegov dismiss gumb
+export const closeModal = () => {
+  document
+    .querySelector<HTMLButtonElement>(
+      '#staticBackdrop button[data-bs-dismiss="modal"]'
+    )
+    ?.click();
+};
+
 const ModalComponent: React.FC<ModalComponentProps> = ({
   addButton,
   title,

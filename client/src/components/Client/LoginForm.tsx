@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { RoutesEnum } from "../../routsEnum";
 import { useLoginContext } from "../../context/login.context";
 import "../../styles/Forms.css";
@@ -10,11 +10,21 @@ function LoginForm() {
     password: "",
   });
 
-  const { loginUser, loading, error } = useLoginContext();
+  const navigate = useNavigate();
+  const { loginUser, isAuthenticated, loading, error } = useLoginContext();
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate(RoutesEnum.DASHBOARD_URL, { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    await loginUser(values);
+    const success = await loginUser(values);
+    if (success) {
+      navigate(RoutesEnum.DASHBOARD_URL, { replace: true });
+    }
   };
 
   return (

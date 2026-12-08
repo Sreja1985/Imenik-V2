@@ -6,7 +6,7 @@ import { useLocation } from "../hooks/useLocation";
 interface LocationContextType {
   location: Location[];
   setLocation: (locations: Location[]) => void;
-  addLocation: (newLocation: Location) => void;
+  addLocation: (newLocation: Location) => Promise<boolean>;
   editLocation: (updatedLocation: Location) => void;
   setLocationInActive: (id: string) => Promise<void>;
   setLocationActive: (id: string) => Promise<void>;

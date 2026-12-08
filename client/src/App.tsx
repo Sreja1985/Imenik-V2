@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
+import { Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
@@ -16,9 +16,7 @@ function App() {
   useEffect(() => {
     if (checkingAuth) return;
 
-    if (isAuthenticated && !location.pathname.startsWith("/dashboard")) {
-      navigate("/dashboard", { replace: true });
-    } else if (!isAuthenticated && location.pathname.startsWith("/dashboard")) {
+    if (!isAuthenticated && location.pathname.startsWith("/dashboard")) {
       navigate("/", { replace: true });
     }
   }, [isAuthenticated, checkingAuth, location.pathname, navigate]);
@@ -34,16 +32,8 @@ function App() {
   return (
     <div className="App">
       <Routes>
-        {isAuthenticated ? (
-          <>
-            <Route path="/dashboard/*" element={<Admin />} />
-            <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </>
-        ) : (
-          <>
-            <Route path="/*" element={<Client />} />
-          </>
-        )}
+        {isAuthenticated && <Route path="/dashboard/*" element={<Admin />} />}
+        <Route path="/*" element={<Client />} />
       </Routes>
     </div>
   );
