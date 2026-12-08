@@ -57,13 +57,17 @@ const NumberCard: React.FC<NumberCardProps> = ({
         className={`card-row ${
           isDeleted ? "deleted" : isActive ? "" : "inactive"
         }`}
+        role="group"
+        aria-label="Kartica broja"
       >
-        {locality && <div className="card-data data-locality">{locality}</div>}
-        {department && <div className="card-data data-department">{department}</div>}
-        {polinom && <div className="card-data data-polinom">{polinom}</div>}
-        {phone_name && <div className="card-data data-phone_name">{phone_name}</div>}
-        {phone_number && <div className="card-data data-phone_number">{phone_number}</div>}
-        {vip_number && <div className="card-data data-vip_number">{vip_number}</div>}
+        <div className="card-content card-content--number">
+          <div className="card-data data-locality">{locality}</div>
+          <div className="card-data data-department">{department}</div>
+          <div className="card-data data-polinom">{polinom}</div>
+          <div className="card-data data-phone_name">{phone_name}</div>
+          <div className="card-data data-phone_number">{phone_number || null}</div>
+          <div className="card-data data-vip_number">{vip_number}</div>
+        </div>
 
         <div className="card-buttons">
           {editText && (

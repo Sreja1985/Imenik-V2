@@ -86,6 +86,7 @@ function Headquarter() {
         {filteredHeadquarters.map((head) => (
           <Card
             key={head.id} // Dodatna zaštita u Card komponenti (nije obavezna, ali dobra praksa)
+            layout="headquarters"
             color={head.headquarters_color ?? "#FFFFFF"}
             headquarters={head.headquarters_name ?? "N/A"}
             polinom={head.short_name ?? "N/A"}

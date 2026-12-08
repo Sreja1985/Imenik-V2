@@ -3,8 +3,8 @@
     display: flex;
     justify-content: center; /* Center the card in the parent */
     width: 100%; /* Full width of the parent container */
-    max-width: 80%; /* Optional max width */
-    padding: 10px; /* Padding for the card */
+    max-width: 1000px;
+    padding: 10px 0;
     /*background-color: #f9f9f9; /* Background color */
     border-radius: 15px; /* Rounded corners */
     /*box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Shadow effect */
@@ -15,13 +15,42 @@
   
   .card-row {
     display: flex; /* Flexbox for horizontal layout */
+    flex-wrap: wrap;
     justify-content: space-between; /* Space out items evenly */
     align-items: center; /* Center items vertically */
     width: 100%; /* Full width */
     background-color: #e7e7e7; /* Light background for row to separate from buttons */
     padding: 10px; /* Padding for the row */
     border-radius: 10px; /* Slight rounding for row */
-    height: 60px;
+    min-height: 60px;
+  }
+
+  .card-content {
+    display: grid;
+    align-items: center;
+    flex: 1 1 600px;
+    min-width: 0;
+  }
+
+  .card-content--number {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 2.8fr) minmax(0, .6fr) minmax(0, 1.4fr) minmax(0, .8fr) minmax(0, 1.3fr);
+  }
+
+  .card-content--department {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+
+  .card-content--general {
+    grid-template-columns: 35px minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, .8fr);
+  }
+
+  .card-content--headquarters {
+    grid-template-columns: 35px 0 minmax(0, 3fr) 0 minmax(0, 1fr);
+  }
+
+  .card-content--headquarters .data-locality,
+  .card-content--headquarters .data-department {
+    padding: 0;
   }
 
   .deleted, .inactive {
@@ -36,49 +65,31 @@
   .color-circle {
     width: 25px; /* Width of the circle */
     height: 25px; /* Height of the circle */
+    flex-shrink: 0;
     border-radius: 50%; /* Makes the div a circle */
     margin-right: 10px; /* Space between the circle and the text */
     border: 1px solid black;
   }
 
   .card-data {
-    /* Ukloniti flex: 1 */
+    flex: 0 0 auto;
+    max-width: 100%;
     text-align: left;
-    padding: 10px;
+    padding: 8px;
     color: black;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 400;
-    white-space: nowrap;    
-}
-
-.data-headquarters {
-    width: 45%;     
-} 
- .data-department {
-    width: 40%;     
-}
-.data-polinom {
-    width: 8%; /* Primjer: Uža kolona za Polinom */
-}
-.data-locality {
-    width: 15%; /* Primjer: Širina za Lokalitet */
-}
-.data-phone_name{
-    width: 15%;
-}
-
-.data-phone_number{
-  width: 10%;
-}
-
-.data-vip_number{  
-  width: 15%;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* Osigurajte da dugmad zauzimaju minimalno potreban prostor */
 .card-buttons {
-    flex-shrink: 0; /* Ne dopustite da se gumbi skupljaju */
+    display: flex;
+    flex: 0 0 260px;
+    max-width: 100%;
     margin-left: auto; /* Održava gumbe desno, automatski gurajući podatke lijevo */
+    flex-wrap: wrap;
 }
  .card-buttons button {
   flex: 1; /* Flexible button width */
@@ -89,6 +100,78 @@
   color: white; /* Button text color */
   cursor: pointer; /* Pointer on hover */
   margin: 0 5px; /* Space between buttons */
+}
+
+@media (max-width: 1200px) {
+  .card-data {
+    padding: 7px;
+  }
+}
+
+@media (max-width: 992px) {
+  .card-data {
+    font-size: 16px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .card-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .card-content {
+    flex: 0 1 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .card-data:empty,
+  .card-color:empty {
+    display: none;
+  }
+
+  .card-content--headquarters {
+    grid-template-columns: 35px minmax(0, 3fr) minmax(0, 1fr);
+  }
+
+  .card-content--headquarters .card-color:empty,
+  .card-content--headquarters .data-headquarters:empty {
+    display: block;
+  }
+
+  .card-data {
+    width: auto;
+    font-size: 15px;
+    padding: 6px;
+  }
+
+  .card-buttons button {
+    padding: 8px 10px;
+    margin: 0 3px;
+  }
+
+  .card-buttons {
+    flex: 0 1 auto;
+    margin: 5px 0 0;
+  }
+}
+
+@media (max-width: 576px) {
+  .card-row {
+    padding: 8px;
+  }
+
+  .card-data {
+    font-size: 14px;
+    padding: 5px;
+  }
+
+  .card-buttons button {
+    font-size: 14px;
+    padding: 7px 8px;
+  }
 }
   
   /*button:hover {

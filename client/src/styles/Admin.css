@@ -22,16 +22,21 @@
 
 .grid-container {
   display: grid;
+  position: relative;
   grid-template-columns: 260px 1fr 1fr 1fr;
-  grid-template-rows: 0.2fr 3fr;
+  grid-template-rows: 60px minmax(0, 1fr);
   grid-template-areas:
     "sidebar header header header"
     "sidebar main main main";
-  height: 100vh;
+  min-height: 100vh;
+  background-color: #263043;
 }
 
 /* Header  */
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background-color: #263043;
   grid-area: header;
   height: 60px;
@@ -53,9 +58,24 @@
   height: 100%;
   width: 260px; /* Explicitly set the width */
   background-color: #263043;
-  overflow-y: auto;
+  overflow-y: visible;
   transition: all 0.5s;
   -webkit-transition: all 0.5s;
+}
+
+#sidebar:not(.sidebar-responsive) {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+}
+
+@media screen and (max-height: 700px) {
+  #sidebar:not(.sidebar-responsive) {
+    position: static;
+    align-self: stretch;
+    height: 100%;
+  }
 }
 
 .sidebar-title {
@@ -111,13 +131,18 @@
   z-index: 12 !important;
 }
 
+#sidebar.sidebar-responsive {
+  height: auto;
+  min-height: 100%;
+}
+
 /* End Sidebar  */
 
 /* Main  */
 .main-container {
   grid-area: main;
   background-color: #1d2634;
-  overflow-y: auto;
+  min-width: 0;
   padding: 20px;
   color: rgba(255, 255, 255, 0.95);
 }
@@ -207,7 +232,6 @@
 @media screen and (max-width: 992px) {
   .grid-container {
     grid-template-columns: 1fr;
-    grid-template-rows: 0.2fr 3fr;
     grid-template-areas:
       "header"
       "main";

@@ -27,7 +27,6 @@ function SingleNumber() {
   const { headquarter, refreshHeadquarter } = useHeadquarterContext();
   const { department, refreshDepartment } = useDepartmentContext();
 
-  const [filteredNumber, setFilteredNumber] = useState<Numbers[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedNumber, setSelectedNumber] = useState<Numbers | null>(null);
 
@@ -102,18 +101,16 @@ function SingleNumber() {
     setSelectedNumber(null);
   };
 
-  const handleSuggestionClick = async (phoneNumber: number) => {
-    try {
-      const response = await fetch(
-        `http://localhost:3001/number/details/${phoneNumber}`
-      );
-      if (!response.ok) throw new Error("Broj nije pronađen.");
-      const numberDetails = await response.json();
-      setSelectedNumber(numberDetails);
-      setSearchTerm(phoneNumber.toString());
-    } catch (err) {
-      console.error(err);
-      setSelectedNumber(null);
+  const query = searchTerm.trim();
+  const filteredNumber = query.length < 2 ? [] : number.filter((num) =>
+    String(num.phone_number).includes(query)
+  ).slice(0, 5);
+
+  const handleSuggestionClick = (id: string) => {
+    const selected = filteredNumber.find((num) => num.id === id);
+    if (selected) {
+      setSelectedNumber(selected);
+      setSearchTerm(String(selected.phone_number));
     }
   };
 
@@ -124,16 +121,7 @@ function SingleNumber() {
       await refreshDepartment();
     };
     fetchRelatedData();
-
-    if (!searchTerm) {
-      setFilteredNumber([]);
-    } else {
-      const filtered = number.filter((num) =>
-        num.phone_number.toString().includes(searchTerm)
-      );
-      setFilteredNumber(filtered.slice(0, 5));
-    }
-  }, [number, searchTerm]);
+  }, [number]);
 
   const isDisabled = selectedNumber
     ? location.some(
@@ -159,24 +147,17 @@ function SingleNumber() {
       />
       <div className="display">
         <SearchBar
-          placeholder="Broj..."
+          placeholder="Pretraži broj..."
           type="text"
           onFilter={handleFilter}
-          data={number}
+          suggestions={query.length >= 2 && !selectedNumber
+            ? filteredNumber.map((num) => ({
+                id: num.id,
+                label: String(num.phone_number),
+              }))
+            : undefined}
+          onSelectSuggestion={handleSuggestionClick}
         />
-        {searchTerm && !selectedNumber && (
-          <div className="suggestions-container">
-            {filteredNumber.map((num) => (
-              <div
-                key={num.id}
-                className="suggestion-item"
-                onClick={() => handleSuggestionClick(num.phone_number)}
-              >
-                {num.phone_number}
-              </div>
-            ))}
-          </div>
-        )}
         {selectedNumber && (
           <NumberCard
             key={selectedNumber.id}

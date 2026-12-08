@@ -32,10 +32,12 @@ const DepartmentCard: React.FC<DepartmentCardProps> = ({
 }) => {
   return (
     <div className="card-container">
-      <div className={`card-row ${isDeleted ? "deleted" : ""}`}>
-        {department && <div className="card-data data-department">{department}</div>}
-        {polinom && <div className="card-data data-polinom">{polinom}</div>}
-        {locality && <div className="card-data data-locality">{locality}</div>}
+      <div className={`card-row ${isDeleted ? "deleted" : ""}`} role="group" aria-label="Kartica odjela">
+        <div className="card-content card-content--department">
+          <div className="card-data data-department">{department}</div>
+          <div className="card-data data-polinom">{polinom}</div>
+          <div className="card-data data-locality">{locality}</div>
+        </div>
 
         <div className="card-buttons">
           {editText && (

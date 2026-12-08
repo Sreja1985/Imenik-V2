@@ -2,6 +2,7 @@ import React from "react";
 import "../../styles/Card.css";
 
 interface CardProps {
+  layout?: "headquarters";
   color?: string;
   locality?: string;
   headquarters?: string;
@@ -18,6 +19,7 @@ interface CardProps {
 }
 
 const Card: React.FC<CardProps> = ({
+  layout,
   color,
   locality,
   headquarters,
@@ -34,15 +36,16 @@ const Card: React.FC<CardProps> = ({
 }) => {
   return (
     <div className="card-container">
-      <div className={`card-row ${isDeleted ? "deleted" : ""}`}>
-        {color && (
-          <div className="color-circle" style={{ backgroundColor: color }} />
-        )}
-
-        {locality && <div className="card-data data-locality">{locality}</div>}
-        {headquarters && <div className="card-data data-headquarters">{headquarters}</div>}
-        {department && <div className="card-data data-department">{department}</div>}
-        {polinom && <div className="card-data data-polinom">{polinom}</div>}
+      <div className={`card-row ${isDeleted ? "deleted" : ""}`} role="group" aria-label="Kartica">
+        <div className={`card-content card-content--general${layout === "headquarters" ? " card-content--headquarters" : ""}`}>
+          <div className="card-color" aria-hidden="true">
+            {color && <div className="color-circle" style={{ backgroundColor: color }} />}
+          </div>
+          <div className="card-data data-locality">{locality}</div>
+          <div className="card-data data-headquarters">{headquarters}</div>
+          <div className="card-data data-department">{department}</div>
+          <div className="card-data data-polinom">{polinom}</div>
+        </div>
 
         <div className="card-buttons">
           {editText && <button className="btn btn-success" onClick={update}>{editText}</button>}
