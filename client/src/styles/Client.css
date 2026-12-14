@@ -48,6 +48,228 @@ body {
 .search-number-error {
   color: #b42318;
 }
+
+.page.search-name-page {
+  display: block;
+}
+
+.search-name-content {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+}
+
+.phone-numbers-display {
+  width: min(100%, 1000px);
+  margin: 3rem auto 0;
+}
+
+.phone-numbers-display .search-bar {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.phone-numbers-display .search-bar .input-container {
+  width: 100%;
+  max-width: none;
+}
+
+.phone-numbers-accordion {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.department-display {
+  width: min(100%, 1000px);
+  margin: 3rem auto 0;
+}
+
+.department-display .search-bar {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.department-display .search-bar .input-container {
+  width: 100%;
+  max-width: none;
+}
+
+.department-headquarters-accordion {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.department-headquarters-accordion .search-name-departments .card-container {
+  max-width: none;
+  padding: 0.35rem 0;
+}
+
+.search-name-title {
+  margin: 0 0 0.75rem;
+  color: #202124;
+  text-align: center;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 600;
+}
+
+.search-name-description {
+  margin: 0 auto 1.75rem;
+  color: #5f6368;
+  text-align: center;
+}
+
+.search-name-message {
+  margin: 1rem 0;
+  color: #5f6368;
+  text-align: center;
+}
+
+.search-name-error {
+  color: #b42318;
+}
+
+.search-name-accordion {
+  margin-top: 1.5rem;
+  overflow: hidden;
+  border: 1px solid #dfe3e8;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(32, 33, 36, 0.08);
+}
+
+.search-name-accordion-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.search-name-headquarters-trigger {
+  min-height: 60px;
+  box-sizing: border-box;
+  padding: 1rem 1.25rem;
+  background: #f3f6fb;
+  color: #202124;
+  font-size: 1.1rem;
+}
+
+.search-name-accordion-label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.search-name-short-name,
+.search-name-locality {
+  color: #687386;
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.search-name-number-count {
+  margin-left: auto;
+  color: #687386;
+  font-size: 0.86rem;
+  font-weight: 400;
+}
+
+.search-name-status-badge {
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.search-name-status-badge.is-active {
+  background: #e7f6ec;
+  color: #19713a;
+}
+
+.search-name-status-badge.is-disabled {
+  background: #fff0d6;
+  color: #8a4b08;
+}
+
+.phone-numbers-empty {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  color: #687386;
+  text-align: center;
+}
+
+.search-name-chevron {
+  flex: 0 0 auto;
+  color: #687386;
+  transition: transform 160ms ease;
+}
+
+.search-name-chevron.is-expanded {
+  transform: rotate(180deg);
+}
+
+.search-name-departments {
+  padding: 0.5rem 1rem 1rem;
+}
+
+.search-name-department {
+  overflow: hidden;
+  margin-top: 0.65rem;
+  border: 1px solid #e5e9ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.search-name-department-trigger {
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  color: #303846;
+  font-size: 1rem;
+}
+
+.search-name-department-trigger:hover,
+.search-name-department-trigger[aria-expanded="true"] {
+  background: #f8fafc;
+}
+
+.search-name-accordion-trigger:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid #4285f4;
+  outline-offset: -3px;
+}
+
+.search-name-numbers {
+  padding: 0.25rem 0.75rem 0.75rem;
+  border-top: 1px solid #edf0f3;
+  background: #fbfcfe;
+}
+
+.search-name-numbers .card-container {
+  max-width: none;
+  padding: 0.35rem 0;
+}
+
+.phone-numbers-cards .data-department {
+  display: none;
+}
+
+.phone-numbers-cards .card-content--number {
+  grid-template-columns:
+    minmax(0, 0.8fr)
+    minmax(0, 0.6fr)
+    minmax(0, 1.4fr)
+    minmax(0, 0.8fr)
+    minmax(0, 1.3fr);
+}
+
 @media screen and (max-width: 992px) {
   .page {
     padding: 6rem 4rem;

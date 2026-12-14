@@ -104,7 +104,12 @@ const NumberCard: React.FC<NumberCardProps> = ({
               </button>
             )}
             {toReturn && (
-              <button className="btn btn-primary" onClick={onReturn}>
+              <button
+                className="btn btn-primary"
+                onClick={onReturn}
+                disabled={isDisabled}
+                title={isDisabled ? disabledReason : undefined}
+              >
                 {returnText}
               </button>
             )}

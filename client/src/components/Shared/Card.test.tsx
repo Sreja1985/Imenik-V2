@@ -53,3 +53,10 @@ test("kartice KZO-a koriste poseban raspored i čuvaju stupce bez kratkog naziva
   expect(content[1].children[2]).toHaveTextContent("Drugi KZO");
   expect(content[1].children[4]).toBeEmptyDOMElement();
 });
+
+test("kartica korisnika koristi kompaktni raspored za ime", () => {
+  render(<Card layout="user" locality="Ana Horvat" />);
+  const content = screen.getByRole("group", { name: "Kartica" }).querySelector(".card-content")!;
+  expect(content).toHaveClass("card-content--user");
+  expect(content.children[1]).toHaveTextContent("Ana Horvat");
+});

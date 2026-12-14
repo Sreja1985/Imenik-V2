@@ -4,7 +4,7 @@
     justify-content: center; /* Center the card in the parent */
     width: 100%; /* Full width of the parent container */
     max-width: 1000px;
-    padding: 10px 0;
+    padding: 5px 0;
     /*background-color: #f9f9f9; /* Background color */
     border-radius: 15px; /* Rounded corners */
     /*box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Shadow effect */
@@ -20,9 +20,9 @@
     align-items: center; /* Center items vertically */
     width: 100%; /* Full width */
     background-color: #e7e7e7; /* Light background for row to separate from buttons */
-    padding: 10px; /* Padding for the row */
+    padding: 8px; /* Padding for the row */
     border-radius: 10px; /* Slight rounding for row */
-    min-height: 60px;
+    min-height: 52px;
   }
 
   .card-content {
@@ -46,6 +46,16 @@
 
   .card-content--headquarters {
     grid-template-columns: 35px 0 minmax(0, 3fr) 0 minmax(0, 1fr);
+  }
+
+  .card-content.card-content--user {
+    grid-template-columns: 35px minmax(0, 1fr);
+  }
+
+  .card-content--user .data-headquarters,
+  .card-content--user .data-department,
+  .card-content--user .data-polinom {
+    display: none;
   }
 
   .card-content--headquarters .data-locality,
@@ -75,7 +85,7 @@
     flex: 0 0 auto;
     max-width: 100%;
     text-align: left;
-    padding: 8px;
+    padding: 6px 8px;
     color: black;
     font-size: 18px;
     font-weight: 400;
@@ -93,7 +103,7 @@
 }
  .card-buttons button {
   flex: 1; /* Flexible button width */
-  padding: 10px 15px; /* Button padding */
+  padding: 7px 15px; /* Button padding */
   border: none; /* Remove default border */
   border-radius: 5px; /* Rounded corners */
   /*background-color: #4CAF50; /* Button color */
@@ -104,14 +114,14 @@
 
 @media (max-width: 1200px) {
   .card-data {
-    padding: 7px;
+    padding: 6px 7px;
   }
 }
 
 @media (max-width: 992px) {
   .card-data {
     font-size: 16px;
-    padding: 8px;
+    padding: 7px 8px;
   }
 }
 
@@ -160,7 +170,7 @@
 
 @media (max-width: 576px) {
   .card-row {
-    padding: 8px;
+    padding: 6px;
   }
 
   .card-data {

@@ -24,6 +24,7 @@ export const environment = {
   getDepartment: "/department",
   getNumber: "/number",
   getClientNumbers: "/number/client",
+  getClientNumbersByName: "/number/client/by-name",
   getDeletedNumbers: "/number/deleted-numbers",
   //INSERT
   addLocation: "/location/add",

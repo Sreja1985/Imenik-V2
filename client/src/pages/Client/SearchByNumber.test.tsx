@@ -19,6 +19,7 @@ const mockNumbers: Numbers[] = Array.from({ length: 6 }, (_, index) => ({
   is_active: true,
   locality_name: "Zagreb",
   department_name: "Odjel",
+  headquarters_name: "KBC Zagreb",
   short_name: "KZO",
 }));
 

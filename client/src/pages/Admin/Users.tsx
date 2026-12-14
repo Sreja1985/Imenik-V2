@@ -71,6 +71,7 @@ function Users() {
         {user.map((u) => (
           <Card
             key={u.id}
+            layout="user"
             locality={`${u.first_name} ${u.last_name}`}
             editText="Uredi"
             deleteText="Isključi"

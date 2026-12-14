@@ -95,6 +95,41 @@ router.get("/client", async (req, res) => {
   }
 });
 
+// GET active numbers for the public headquarters and department search
+router.get("/client/by-name", async (req, res) => {
+  try {
+    const [result] = await con.query(
+      `
+      SELECT
+        n.*,
+        l.locality_name,
+        d.department_name,
+        h.headquarters_name,
+        h.short_name
+      FROM numbers n
+      INNER JOIN departments d
+        ON d.id = n.id_departments
+        AND d.id_headquarters = n.id_headquarters
+        AND d.is_deleted = 0
+      INNER JOIN headquarters h
+        ON h.id = n.id_headquarters
+        AND h.is_deleted = 0
+      LEFT JOIN locality l ON n.id_locality = l.id
+      WHERE n.to_delete = 0
+        AND n.is_active = 1
+      ORDER BY h.headquarters_name ASC, d.department_name ASC, n.phone_name ASC
+      `
+    );
+    return res.status(200).json(result);
+  } catch (err) {
+    return res.status(500).json({
+      Status: false,
+      Error: "Query Error",
+      Details: err.message,
+    });
+  }
+});
+
 // GEt DELETED Numbers
 router.get("/deleted-numbers", async (req, res) => {
   try {

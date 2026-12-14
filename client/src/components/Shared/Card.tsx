@@ -2,7 +2,7 @@ import React from "react";
 import "../../styles/Card.css";
 
 interface CardProps {
-  layout?: "headquarters";
+  layout?: "headquarters" | "user";
   color?: string;
   locality?: string;
   headquarters?: string;
@@ -37,7 +37,15 @@ const Card: React.FC<CardProps> = ({
   return (
     <div className="card-container">
       <div className={`card-row ${isDeleted ? "deleted" : ""}`} role="group" aria-label="Kartica">
-        <div className={`card-content card-content--general${layout === "headquarters" ? " card-content--headquarters" : ""}`}>
+        <div
+          className={`card-content card-content--general${
+            layout === "headquarters"
+              ? " card-content--headquarters"
+              : layout === "user"
+                ? " card-content--user"
+                : ""
+          }`}
+        >
           <div className="card-color" aria-hidden="true">
             {color && <div className="color-circle" style={{ backgroundColor: color }} />}
           </div>

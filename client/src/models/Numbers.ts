@@ -11,6 +11,7 @@ export type Numbers = {
   is_active: boolean;
   locality_name: string;
   department_name: string;
+  headquarters_name: string;
   short_name: string;
 };
 
@@ -27,5 +28,6 @@ export const EmptyNumber: Partial<Numbers> = {
   is_active: true,
   locality_name: "",
   department_name: "",
+  headquarters_name: "",
   short_name: "",
 };
