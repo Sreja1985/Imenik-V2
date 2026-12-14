@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { RoutesEnum } from "../../routsEnum";
 import "../../styles/Client.css";
 import { useLocationContext } from "../../context/location.context";
+import { useDepartmentContext } from "../../context/department.context";
+import { useNumberContext } from "../../context/number.context";
 import Card from "../../components/Shared/Card";
 import ModalComponent, { closeModal } from "../../components/Admin/Modals/ModalComponent";
 import AddLocationForm from "../../components/Admin/Forms/AddLocationForm";
@@ -16,6 +18,8 @@ function Location() {
     setSelectedLocationId, 
     refreshLocation // <-- Funkcija za osvježavanje liste
   } = useLocationContext();
+  const { refreshDepartment } = useDepartmentContext();
+  const { refreshNumber } = useNumberContext();
   
   // Tip ref-a mora biti prilagođen za asinkroni submit
   const formRef = useRef<{ submit: () => Promise<void> } | null>(null);
@@ -50,13 +54,15 @@ function Location() {
   };
 
   // Set a location as inactive
-  const handleInActivLocation = (id: any) => {
-    setLocationInActive(id);
+  const handleInActivLocation = async (id: string) => {
+    await setLocationInActive(id);
+    await Promise.all([refreshDepartment(), refreshNumber()]);
   };
 
   // Set a location as active
-  const handleActivLocation = (id: any) => {
-    setLocationActive(id);
+  const handleActivLocation = async (id: string) => {
+    await setLocationActive(id);
+    await refreshDepartment();
   };
 
   return (

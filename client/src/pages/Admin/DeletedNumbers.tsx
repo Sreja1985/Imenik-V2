@@ -22,7 +22,7 @@ function DeletedNumbers() {
 
   const updateNumber = (id: string) => {
     console.log(`Navigating to update number with ID: ${id}`);
-    navigate(`${RoutesEnum.UPDATE_DELETED_NUMBER_URL}/${id}`);
+    navigate(`${RoutesEnum.ADMIN_UPDATE_DELETED_NUMBER_URL}/${id}`);
   };
 
   const handleReturnNumber = async (id: string) => {

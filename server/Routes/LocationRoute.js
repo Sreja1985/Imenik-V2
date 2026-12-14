@@ -1,5 +1,6 @@
 import express from "express";
 import con from "../utils/db.js";
+import { withTransaction } from "../utils/transaction.js";
 
 const router = express.Router();
 /* GET All from table locality */
@@ -113,22 +114,36 @@ router.put("/invisible/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
-    const [result] = await con.query(
-      "UPDATE locality SET is_deleted = 1 WHERE id = ?",
-      [id]
-    );
+    const outcome = await withTransaction(con, async (connection) => {
+      const [existing] = await connection.query(
+        "SELECT id FROM locality WHERE id = ? FOR UPDATE",
+        [id]
+      );
+      if (existing.length === 0) {
+        return {
+          status: 404,
+          body: { Status: false, Error: "Locality not found" },
+        };
+      }
 
-    if (result.affectedRows === 0) {
-      // If no rows were updated, return a not found error
-      return res
-        .status(404)
-        .json({ Status: false, Error: "Locality not found" });
-    }
-
-    return res.json({
-      Status: true,
-      Message: "Locality marked as deleted successfully",
+      await connection.query(
+        "UPDATE locality SET is_deleted = 1 WHERE id = ?",
+        [id]
+      );
+      await connection.query(
+        "UPDATE departments SET is_deleted = 1 WHERE id_locality = ?",
+        [id]
+      );
+      return {
+        status: 200,
+        body: {
+          Status: true,
+          Message:
+            "Locality and related departments and numbers deactivated successfully",
+        },
+      };
     });
+    return res.status(outcome.status).json(outcome.body);
   } catch (err) {
     return res
       .status(500)

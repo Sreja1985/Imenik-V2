@@ -12,7 +12,7 @@ type DepartmentGroup = {
   id: string;
   name: string;
   localityName: string;
-  numbers: Numbers[];
+  numbers: PublicNumberRow[];
 };
 
 type HeadquartersGroup = {
@@ -20,6 +20,12 @@ type HeadquartersGroup = {
   name: string;
   shortName: string;
   departments: DepartmentGroup[];
+};
+
+type PublicNumberRow = Omit<Numbers, "id"> & {
+  id: string | null;
+  headquarters_id?: string | null;
+  department_id?: string | null;
 };
 
 function formatNumberCount(count: number) {
@@ -37,7 +43,7 @@ function formatNumberCount(count: number) {
 }
 
 function SearchByName() {
-  const [numbers, setNumbers] = useState<Numbers[]>([]);
+  const [numbers, setNumbers] = useState<PublicNumberRow[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedHeadquartersId, setSelectedHeadquartersId] = useState<string | null>(null);
   const [isHeadquartersExpanded, setIsHeadquartersExpanded] = useState(false);
@@ -75,7 +81,9 @@ function SearchByName() {
     const headquartersById = new Map<string, HeadquartersGroup>();
 
     numbers.forEach((number) => {
-      const headquartersId = String(number.id_headquarters);
+      const headquartersId = String(
+        number.headquarters_id ?? number.id_headquarters
+      );
       let headquartersGroup = headquartersById.get(headquartersId);
 
       if (!headquartersGroup) {
@@ -88,7 +96,9 @@ function SearchByName() {
         headquartersById.set(headquartersId, headquartersGroup);
       }
 
-      const departmentId = String(number.id_departments);
+      const departmentIdValue = number.department_id ?? number.id_departments;
+      if (departmentIdValue === null) return;
+      const departmentId = String(departmentIdValue);
       let departmentGroup = headquartersGroup.departments.find(
         (department) => department.id === departmentId
       );
@@ -103,7 +113,9 @@ function SearchByName() {
         headquartersGroup.departments.push(departmentGroup);
       }
 
-      departmentGroup.numbers.push(number);
+      if (number.id !== null) {
+        departmentGroup.numbers.push(number);
+      }
     });
 
     return Array.from(headquartersById.values());
@@ -231,7 +243,7 @@ function SearchByName() {
                       {isDepartmentExpanded &&
                         department.numbers.map((number) => (
                           <NumberCard
-                            key={number.id}
+                          key={String(number.id)}
                             readOnly
                             locality={number.locality_name}
                             department={number.department_name}

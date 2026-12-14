@@ -91,6 +91,44 @@ test("pretražuje sjedišta, otvara odjele i prikazuje njihove aktivne brojeve",
   expect(document.querySelector(".card-buttons")).not.toBeInTheDocument();
 });
 
+test("prikazuje aktivne odjele i kada nemaju aktivnih brojeva", async () => {
+  mockedAxios.get.mockResolvedValueOnce({
+    data: [
+      {
+        id: null,
+        headquarters_id: "1",
+        department_id: "12",
+        id_locality: null,
+        id_headquarters: null,
+        id_departments: null,
+        phone_name: null,
+        phone_number: null,
+        vip_number: null,
+        is_deleted: null,
+        to_delete: null,
+        is_active: null,
+        locality_name: "Zagreb",
+        department_name: "Poliklinika",
+        headquarters_name: "KBC Zagreb",
+        short_name: "KBC",
+      },
+    ],
+  });
+
+  render(<SearchByName />);
+  const search = await screen.findByRole("combobox");
+  await waitFor(() =>
+    expect(screen.queryByText("Učitavanje imenika...")).not.toBeInTheDocument()
+  );
+  fireEvent.focus(search);
+  fireEvent.change(search, { target: { value: "kb" } });
+  fireEvent.click(within(screen.getByRole("listbox")).getByText("KBC Zagreb"));
+
+  expect(
+    screen.getByRole("button", { name: /Poliklinika/ })
+  ).toHaveTextContent("0 brojeva");
+});
+
 test("prikazuje poruku kada imenik nije dostupan", async () => {
   mockedAxios.get.mockRejectedValueOnce(new Error("network error"));
   render(<SearchByName />);

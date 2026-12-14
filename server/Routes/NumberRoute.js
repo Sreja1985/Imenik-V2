@@ -1,5 +1,6 @@
 import express from "express";
 import con from "../utils/db.js";
+import { withTransaction } from "../utils/transaction.js";
 
 const router = express.Router();
 // Get NUMBER for Search
@@ -78,16 +79,26 @@ router.get("/client", async (req, res) => {
         h.headquarters_name,
         h.short_name
       FROM numbers n
-      LEFT JOIN locality l ON n.id_locality = l.id
-      LEFT JOIN departments d ON n.id_departments = d.id
-      LEFT JOIN headquarters h ON n.id_headquarters = h.id
-      WHERE n.to_delete = 0 AND is_active = 1
+      INNER JOIN locality l
+        ON l.id = n.id_locality
+        AND l.is_deleted = 0
+      INNER JOIN departments d
+        ON d.id = n.id_departments
+        AND d.id_locality = n.id_locality
+        AND d.id_headquarters = n.id_headquarters
+        AND d.is_deleted = 0
+      INNER JOIN headquarters h
+        ON h.id = n.id_headquarters
+        AND h.is_deleted = 0
+      WHERE n.to_delete = 0
+        AND n.is_deleted = 0
+        AND n.is_active = 1
       ORDER BY n.phone_name ASC
       `
     );
     return res.json(result);
   } catch (err) {
-    return res.json({
+    return res.status(500).json({
       Status: false,
       Error: "Query Error",
       Details: err.message,
@@ -102,21 +113,35 @@ router.get("/client/by-name", async (req, res) => {
       `
       SELECT
         n.*,
-        l.locality_name,
+        h.id AS headquarters_id,
+        d.id AS department_id,
+        d.id_locality AS department_locality_id,
+        d.locality_name,
         d.department_name,
         h.headquarters_name,
         h.short_name
-      FROM numbers n
-      INNER JOIN departments d
-        ON d.id = n.id_departments
-        AND d.id_headquarters = n.id_headquarters
-        AND d.is_deleted = 0
-      INNER JOIN headquarters h
-        ON h.id = n.id_headquarters
-        AND h.is_deleted = 0
-      LEFT JOIN locality l ON n.id_locality = l.id
-      WHERE n.to_delete = 0
+      FROM headquarters h
+      INNER JOIN (
+        SELECT
+          d.id,
+          d.id_headquarters,
+          d.id_locality,
+          d.department_name,
+          l.locality_name
+        FROM departments d
+        INNER JOIN locality l
+          ON l.id = d.id_locality
+          AND l.is_deleted = 0
+        WHERE d.is_deleted = 0
+      ) d ON d.id_headquarters = h.id
+      LEFT JOIN numbers n
+        ON n.id_departments = d.id
+        AND n.id_headquarters = h.id
+        AND n.id_locality = d.id_locality
+        AND n.is_deleted = 0
+        AND n.to_delete = 0
         AND n.is_active = 1
+      WHERE h.is_deleted = 0
       ORDER BY h.headquarters_name ASC, d.department_name ASC, n.phone_name ASC
       `
     );
@@ -184,26 +209,62 @@ router.post("/add", async (req, res) => {
   }
   try {
     const vipNumberToInsert = vip_number === 0 ? null : vip_number;
-    const [result] = await con.query(
-      `
-      INSERT INTO numbers 
-      (phone_name, phone_number, vip_number, id_locality, id_headquarters, id_departments) 
-      VALUES (?, ?, ?, ?, ?, ?
-      )`,
-      [
-        phone_name,
-        phone_number,
-        vipNumberToInsert,
-        id_locality,
-        id_headquarters,
-        id_departments,
-      ]
-    );
-    return res.status(201).json({
-      Status: true,
-      Message: "Number added successfully",
-      InsertedID: result.insertId,
+    const outcome = await withTransaction(con, async (connection) => {
+      const [parents] = await connection.query(
+        `SELECT
+           locality.is_deleted AS locality_is_deleted,
+           headquarters.is_deleted AS headquarters_is_deleted,
+           departments.is_deleted AS department_is_deleted
+         FROM departments
+         INNER JOIN locality
+           ON locality.id = departments.id_locality
+         INNER JOIN headquarters
+           ON headquarters.id = departments.id_headquarters
+         WHERE departments.id = ?
+           AND departments.id_locality = ?
+           AND departments.id_headquarters = ?
+         FOR UPDATE`,
+        [id_departments, id_locality, id_headquarters]
+      );
+      if (parents.length === 0) {
+        return {
+          status: 400,
+          body: {
+            Status: false,
+            Error: "Invalid parent entities",
+            Details: "The selected locality, headquarters, or department does not exist.",
+          },
+        };
+      }
+
+      const isHierarchyActive =
+        !parents[0].locality_is_deleted &&
+        !parents[0].headquarters_is_deleted &&
+        !parents[0].department_is_deleted;
+      const [result] = await connection.query(
+        `INSERT INTO numbers
+           (phone_name, phone_number, vip_number, id_locality, id_headquarters, id_departments, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          phone_name,
+          phone_number,
+          vipNumberToInsert,
+          id_locality,
+          id_headquarters,
+          id_departments,
+          isHierarchyActive ? 1 : 0,
+        ]
+      );
+      return {
+        status: 201,
+        body: {
+          Status: true,
+          Message: "Number added successfully",
+          InsertedID: result.insertId,
+        },
+      };
     });
+    return res.status(outcome.status).json(outcome.body);
   } catch (err) {
     return res.status(500).json({
       Status: false,
@@ -242,37 +303,75 @@ router.put("/update/:id", async (req, res) => {
   try {
     const vipNumberToUpdate = vip_number === "" ? null : vip_number;
 
-    // Ispravan SQL upit
-    const [result] = await con.query(
-      `UPDATE numbers 
-      SET phone_name = ?, phone_number = ?, vip_number = ?, id_headquarters = ?, id_locality = ?, id_departments = ? 
-      WHERE id = ?
-      `,
-      [
-        phone_name,
-        phone_number,
-        vipNumberToUpdate,
-        id_headquarters,
-        id_locality,
-        id_departments,
-        id,
-      ]
-    );
+    const outcome = await withTransaction(con, async (connection) => {
+      const [parents] = await connection.query(
+        `SELECT departments.id
+         FROM departments
+         INNER JOIN locality
+           ON locality.id = departments.id_locality
+         INNER JOIN headquarters
+           ON headquarters.id = departments.id_headquarters
+         WHERE departments.id = ?
+           AND departments.id_locality = ?
+           AND departments.id_headquarters = ?
+         FOR UPDATE`,
+        [id_departments, id_locality, id_headquarters]
+      );
+      if (parents.length === 0) {
+        return {
+          status: 400,
+          body: {
+            Status: false,
+            Error: "Invalid parent entities",
+            Details: "The selected locality, headquarters, or department does not exist.",
+          },
+        };
+      }
 
-    // Provjerite je li ažuriran barem jedan red
-    if (result.affectedRows === 0) {
-      return res.status(404).json({
-        Status: false,
-        Error: "Not Found",
-        Details: "No number found with the provided ID.",
-      });
-    }
+      const [existing] = await connection.query(
+        "SELECT id FROM numbers WHERE id = ? FOR UPDATE",
+        [id]
+      );
+      if (existing.length === 0) {
+        return {
+          status: 404,
+          body: {
+            Status: false,
+            Error: "Not Found",
+            Details: "No number found with the provided ID.",
+          },
+        };
+      }
 
-    return res.status(200).json({
-      Status: true,
-      Message: "Number updated successfully",
-      UpdatedID: id,
+      await connection.query(
+        `UPDATE numbers
+         SET phone_name = ?,
+             phone_number = ?,
+             vip_number = ?,
+             id_headquarters = ?,
+             id_locality = ?,
+             id_departments = ?
+         WHERE id = ?`,
+        [
+          phone_name,
+          phone_number,
+          vipNumberToUpdate,
+          id_headquarters,
+          id_locality,
+          id_departments,
+          id,
+        ]
+      );
+      return {
+        status: 200,
+        body: {
+          Status: true,
+          Message: "Number updated successfully",
+          UpdatedID: id,
+        },
+      };
     });
+    return res.status(outcome.status).json(outcome.body);
   } catch (err) {
     return res.status(500).json({
       Status: false,
@@ -306,18 +405,70 @@ router.put("/invisible/:id", async (req, res) => {
 // Set NUMBER Active
 router.put("/visible/:id", async (req, res) => {
   const { id } = req.params;
+
   try {
-    const [result] = await con.query(
-      "UPDATE numbers SET is_active = 1 WHERE id = ?",
-      [id]
-    );
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ Status: false, Error: "Number not found" });
-    }
-    return res.json({
-      Status: true,
-      Message: "Number marked as active successfully",
+    const outcome = await withTransaction(con, async (connection) => {
+      const [rows] = await connection.query(
+        `SELECT
+           COALESCE(n.to_delete, 1) AS to_delete,
+           COALESCE(l.is_deleted, 1) AS locality_is_deleted,
+           COALESCE(h.is_deleted, 1) AS headquarters_is_deleted,
+           COALESCE(d.is_deleted, 1) AS department_is_deleted
+         FROM numbers n
+         LEFT JOIN locality l ON l.id = n.id_locality
+         LEFT JOIN headquarters h ON h.id = n.id_headquarters
+         LEFT JOIN departments d
+           ON d.id = n.id_departments
+           AND d.id_locality = n.id_locality
+           AND d.id_headquarters = n.id_headquarters
+         WHERE n.id = ?
+         FOR UPDATE`,
+        [id]
+      );
+      if (rows.length === 0) {
+        return {
+          status: 404,
+          body: { Status: false, Error: "Number not found" },
+        };
+      }
+
+      const number = rows[0];
+      if (number.to_delete) {
+        return {
+          status: 409,
+          body: {
+            Status: false,
+            Error: "Deleted number must be returned before activation",
+          },
+        };
+      }
+      if (
+        number.locality_is_deleted ||
+        number.headquarters_is_deleted ||
+        number.department_is_deleted
+      ) {
+        return {
+          status: 409,
+          body: {
+            Status: false,
+            Error:
+              "All related hierarchy levels must be active before activating this number",
+          },
+        };
+      }
+
+      await connection.query("UPDATE numbers SET is_active = 1 WHERE id = ?", [
+        id,
+      ]);
+      return {
+        status: 200,
+        body: {
+          Status: true,
+          Message: "Number marked as active successfully",
+        },
+      };
     });
+    return res.status(outcome.status).json(outcome.body);
   } catch (err) {
     return res
       .status(500)
@@ -348,18 +499,53 @@ router.put("/delete/:id", async (req, res) => {
 // Return Deleted NUMBER
 router.put("/return/:id", async (req, res) => {
   const { id } = req.params;
+
   try {
-    const [result] = await con.query(
-      "UPDATE numbers SET to_delete = 0, is_active = 1 WHERE id = ?",
-      [id]
-    );
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ Status: false, Error: "Number not found" });
-    }
-    return res.json({
-      Status: true,
-      Message: "Number returned successfully",
+    const outcome = await withTransaction(con, async (connection) => {
+      const [rows] = await connection.query(
+        `SELECT
+           COALESCE(l.is_deleted, 1) AS locality_is_deleted,
+           COALESCE(h.is_deleted, 1) AS headquarters_is_deleted,
+           COALESCE(d.is_deleted, 1) AS department_is_deleted
+         FROM numbers n
+         LEFT JOIN locality l ON l.id = n.id_locality
+         LEFT JOIN headquarters h ON h.id = n.id_headquarters
+         LEFT JOIN departments d
+           ON d.id = n.id_departments
+           AND d.id_locality = n.id_locality
+           AND d.id_headquarters = n.id_headquarters
+         WHERE n.id = ?
+         FOR UPDATE`,
+        [id]
+      );
+      if (rows.length === 0) {
+        return {
+          status: 404,
+          body: { Status: false, Error: "Number not found" },
+        };
+      }
+
+      const number = rows[0];
+      const hierarchyIsActive =
+        !number.locality_is_deleted &&
+        !number.headquarters_is_deleted &&
+        !number.department_is_deleted;
+      await connection.query(
+        "UPDATE numbers SET to_delete = 0, is_active = ? WHERE id = ?",
+        [hierarchyIsActive ? 1 : 0, id]
+      );
+
+      return {
+        status: 200,
+        body: {
+          Status: true,
+          Message: hierarchyIsActive
+            ? "Number returned and activated successfully"
+            : "Number returned but left inactive because a related hierarchy level is inactive",
+        },
+      };
     });
+    return res.status(outcome.status).json(outcome.body);
   } catch (err) {
     return res
       .status(500)

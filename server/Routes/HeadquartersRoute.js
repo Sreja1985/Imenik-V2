@@ -1,5 +1,6 @@
 import express from 'express'
 import con from "../utils/db.js";
+import { withTransaction } from "../utils/transaction.js";
 
 const router = express.Router()
 
@@ -60,20 +61,38 @@ router.post("/add", async (req, res) => {
 /* UPDATE Headquarters INVISIBLE */
 router.put("/invisible/:id", async (req, res) => {
     const { id } = req.params;
+
     try {
-        const [result] = await con.query(
-            "UPDATE headquarters SET is_deleted = 1 WHERE id = ?",
-            [id]
-        );
+        const outcome = await withTransaction(con, async (connection) => {
+            const [existing] = await connection.query(
+                "SELECT id FROM headquarters WHERE id = ? FOR UPDATE",
+                [id]
+            );
+            if (existing.length === 0) {
+                return {
+                    status: 404,
+                    body: { Status: false, Error: "Headquarter not found" },
+                };
+            }
 
-        if (result.affectedRows === 0) {
-            return res.status(404).json({ Status: false, Error: "Headquarter not found" });
-        }
-
-        return res.json({
-            Status: true,
-            Message: "Headquarter marked as deleted successfully",
+            await connection.query(
+                "UPDATE headquarters SET is_deleted = 1 WHERE id = ?",
+                [id]
+            );
+            await connection.query(
+                "UPDATE departments SET is_deleted = 1 WHERE id_headquarters = ?",
+                [id]
+            );
+            return {
+                status: 200,
+                body: {
+                    Status: true,
+                    Message:
+                        "Headquarter and related departments and numbers deactivated successfully",
+                },
+            };
         });
+        return res.status(outcome.status).json(outcome.body);
     } catch (err) {
         return res.status(500).json({ Status: false, Error: "Update Error", Details: err.message });
     }

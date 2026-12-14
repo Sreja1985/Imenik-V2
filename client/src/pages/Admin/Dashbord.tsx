@@ -98,7 +98,7 @@ function Dashbord() {
           counter={deletedCounter?.toString() ?? "0"}
           color="#d50000"
           icon={<BsTrashFill className="card_icon" />}
-          linkTo={RoutesEnum.DELETED_NUMBERS_URL}
+          linkTo={RoutesEnum.ADMIN_DELETED_NUMBERS_URL}
         />
 
         {/** *

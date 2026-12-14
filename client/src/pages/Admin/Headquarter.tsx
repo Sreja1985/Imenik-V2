@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "../../styles/Client.css";
 import { useHeadquarterContext } from "../../context/headquarter.context";
+import { useDepartmentContext } from "../../context/department.context";
+import { useNumberContext } from "../../context/number.context";
 import Card from "../../components/Shared/Card";
 import ModalComponent from "../../components/Admin/Modals/ModalComponent";
 import SearchBar from "../../components/Shared/SearchBar";
@@ -17,6 +19,8 @@ function Headquarter() {
     setSelectedHeadquarterId,
     refreshHeadquarter,
   } = useHeadquarterContext();
+  const { refreshDepartment } = useDepartmentContext();
+  const { refreshNumber } = useNumberContext();
   const [searchTerm, setSearchTerm] = useState("");
 
   const formRef = useRef<{ submit: () => Promise<void> } | null>(null);
@@ -43,12 +47,14 @@ function Headquarter() {
     setSearchTerm(searchTerm);
   };
 
-  const handleInActiveHeadquarter = (id: any) => {
-    setHeadquarterInActive(id);
+  const handleInActiveHeadquarter = async (id: string) => {
+    await setHeadquarterInActive(id);
+    await Promise.all([refreshDepartment(), refreshNumber()]);
   };
 
-  const handleActiveHeadquarter = (id: any) => {
-    setHeadquarterActive(id);
+  const handleActiveHeadquarter = async (id: string) => {
+    await setHeadquarterActive(id);
+    await refreshDepartment();
   }; // 🌟 ISPRAVLJENA LOGIKA FILTRIRANJA 🌟 // Koristimo ?? '' da osiguramo da je vrijednost string prije poziva .toLowerCase()
 
   const filteredHeadquarters = headquarter.filter((head) => {

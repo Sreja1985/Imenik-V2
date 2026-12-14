@@ -1,18 +1,24 @@
 import mysql from "mysql2/promise";
 
-let con;
+const con = mysql.createPool({
+  host: "localhost",
+  user: "root",
+  password: "root",
+  database: "phonebook",
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0,
+});
 
+let connection;
 try {
-  con = await mysql.createConnection({
-    host: "localhost",
-    user: "root",
-    password: "root",
-    database: "phonebook",
-  });
-  await con.ping();
+  connection = await con.getConnection();
+  await connection.ping();
   console.log("Connected to MySQL database 'phonebook'");
 } catch (err) {
   console.error("Connection error:", err.message);
+} finally {
+  if (connection) connection.release();
 }
 
 export default con;

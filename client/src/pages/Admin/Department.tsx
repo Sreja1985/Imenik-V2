@@ -4,6 +4,7 @@ import "../../styles/Client.css";
 import { useDepartmentContext } from "../../context/department.context";
 import { useLocationContext } from "../../context/location.context";
 import { useHeadquarterContext } from "../../context/headquarter.context";
+import { useNumberContext } from "../../context/number.context";
 import DepartmentCard from "../../components/Shared/DepartmentCard";
 import ModalComponent from "../../components/Admin/Modals/ModalComponent";
 import SearchBar from "../../components/Shared/SearchBar";
@@ -23,6 +24,7 @@ function Department() {
 
   const { location, refreshLocation } = useLocationContext(); // Dodano: refreshLocation
   const { headquarter, refreshHeadquarter } = useHeadquarterContext(); // Dodano: refreshHeadquarter
+  const { refreshNumber } = useNumberContext();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedHeadquartersId, setSelectedHeadquartersId] = useState<string | null>(null);
@@ -78,7 +80,7 @@ function Department() {
   const handleInActiveDepartment = async (id: any) => {
     console.log(`Attempting to deactivate department with ID: ${id}`);
     await setDepartmentInActive(id);
-    await refreshDepartment();
+    await Promise.all([refreshDepartment(), refreshNumber()]);
   };
 
   const handleActiveDepartment = async (id: any, dep: any) => {

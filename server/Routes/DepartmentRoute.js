@@ -1,5 +1,6 @@
 import express from "express";
 import con from "../utils/db.js";
+import { withTransaction } from "../utils/transaction.js";
 
 const router = express.Router();
 
@@ -118,22 +119,31 @@ router.put("/invisible/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
-    const [result] = await con.query(
-      "UPDATE departments SET is_deleted = 1 WHERE id = ?",
-      [id]
-    );
+    const outcome = await withTransaction(con, async (connection) => {
+      const [existing] = await connection.query(
+        "SELECT id FROM departments WHERE id = ? FOR UPDATE",
+        [id]
+      );
+      if (existing.length === 0) {
+        return {
+          status: 404,
+          body: { Status: false, Error: "Department not found" },
+        };
+      }
 
-    if (result.affectedRows === 0) {
-      // If no rows were updated, return a not found error
-      return res
-        .status(404)
-        .json({ Status: false, Error: "Department not found" });
-    }
-
-    return res.json({
-      Status: true,
-      Message: "Department marked as deleted successfully",
+      await connection.query(
+        "UPDATE departments SET is_deleted = 1 WHERE id = ?",
+        [id]
+      );
+      return {
+        status: 200,
+        body: {
+          Status: true,
+          Message: "Department and related numbers deactivated successfully",
+        },
+      };
     });
+    return res.status(outcome.status).json(outcome.body);
   } catch (err) {
     return res
       .status(500)
@@ -146,22 +156,51 @@ router.put("/visible/:id", async (req, res) => {
   const { id } = req.params;
 
   try {
-    const [result] = await con.query(
-      "UPDATE departments SET is_deleted = 0 WHERE id = ?",
-      [id]
-    );
+    const outcome = await withTransaction(con, async (connection) => {
+      const [existing] = await connection.query(
+        `SELECT
+           COALESCE(locality.is_deleted, 1) AS locality_is_deleted,
+           COALESCE(headquarters.is_deleted, 1) AS headquarters_is_deleted
+         FROM departments
+         LEFT JOIN locality ON departments.id_locality = locality.id
+         LEFT JOIN headquarters ON departments.id_headquarters = headquarters.id
+         WHERE departments.id = ?
+         FOR UPDATE`,
+        [id]
+      );
+      if (existing.length === 0) {
+        return {
+          status: 404,
+          body: { Status: false, Error: "Department not found" },
+        };
+      }
+      if (
+        existing[0].locality_is_deleted ||
+        existing[0].headquarters_is_deleted
+      ) {
+        return {
+          status: 409,
+          body: {
+            Status: false,
+            Error: "Related locality and headquarters must be active first",
+          },
+        };
+      }
 
-    if (result.affectedRows === 0) {
-      // If no rows were updated, return a not found error
-      return res
-        .status(404)
-        .json({ Status: false, Error: "Department not found" });
-    }
+      await connection.query(
+        "UPDATE departments SET is_deleted = 0 WHERE id = ?",
+        [id]
+      );
 
-    return res.json({
-      Status: true,
-      Message: "Department marked as deleted successfully",
+      return {
+        status: 200,
+        body: {
+          Status: true,
+          Message: "Department marked as active successfully",
+        },
+      };
     });
+    return res.status(outcome.status).json(outcome.body);
   } catch (err) {
     return res
       .status(500)
