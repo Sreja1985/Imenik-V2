@@ -23,6 +23,7 @@ export const environment = {
   getHeadquarter: "/headquarter",
   getDepartment: "/department",
   getNumber: "/number",
+  getClientNumbers: "/number/client",
   getDeletedNumbers: "/number/deleted-numbers",
   //INSERT
   addLocation: "/location/add",
@@ -60,7 +61,7 @@ export const environment = {
  
 
   //COUNTERS
-  getLocalityCounter: "number/locality-count",
-  getDeletedCounter: "number/deleted-count",
-  getVIPCounter: "number/vip-count",
+  getLocalityCounter: "/number/locality-count",
+  getDeletedCounter: "/number/deleted-count",
+  getVIPCounter: "/number/vip-count",
 };

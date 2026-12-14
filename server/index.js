@@ -26,24 +26,7 @@ app.use('/number', NumberRoute)
 app.use("/auth", UsersRoute);
 app.use("/users", UsersRoute);
 app.use(express.static('Public'))
-/*
-const verifyUser = (req, res, next) => {
-  const token = req.cookies.token;
-  if(token) {
-      Jwt.verify(token, "jwt_secret_key", (err ,decoded) => {
-          if(err) return res.json({Status: false, Error: "Wrong Token"})
-          req.id = decoded.id;
-          req.role = decoded.role;
-          next()
-      })
-  } else {
-      return res.json({Status: false, Error: "Not autheticated"})
-  }
-}
-app.get('/verify',verifyUser, (req, res)=> {
-  return res.json({Status: true, role: req.role, id: req.id})
-} )
-*/
+
 app.listen(3001, () => {
   console.log("Server is running on port 3001");
 });

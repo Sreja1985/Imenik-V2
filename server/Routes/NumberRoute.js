@@ -66,6 +66,34 @@ router.get("/details/:phoneNumber", async (req, res) => {
     });
   }
 });
+//GET Numbers For Client Search
+router.get("/client", async (req, res) => {
+  try {
+    const [result] = await con.query(
+      `
+      SELECT 
+        n.*, 
+        l.locality_name, 
+        d.department_name,
+        h.headquarters_name,
+        h.short_name
+      FROM numbers n
+      LEFT JOIN locality l ON n.id_locality = l.id
+      LEFT JOIN departments d ON n.id_departments = d.id
+      LEFT JOIN headquarters h ON n.id_headquarters = h.id
+      WHERE n.to_delete = 0 AND is_active = 1
+      ORDER BY n.phone_name ASC
+      `
+    );
+    return res.json(result);
+  } catch (err) {
+    return res.json({
+      Status: false,
+      Error: "Query Error",
+      Details: err.message,
+    });
+  }
+});
 
 // GEt DELETED Numbers
 router.get("/deleted-numbers", async (req, res) => {

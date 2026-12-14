@@ -18,6 +18,7 @@ body {
   padding: 8rem 6rem;
   color: black;
 }
+
 */
 .page {
   margin-top: 4rem;
@@ -27,6 +28,25 @@ body {
   min-height: 60vh;
   padding: 4rem 2rem;
   color: black;
+}
+
+.page.search-number-page {
+  display: block;
+}
+
+.search-number-content {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+}
+
+.search-number-message {
+  margin: 1rem 0;
+  color: #5f6368;
+  text-align: center;
+}
+
+.search-number-error {
+  color: #b42318;
 }
 @media screen and (max-width: 992px) {
   .page {

@@ -2,6 +2,7 @@ import React from "react";
 import "../../styles/Card.css";
 
 interface NumberCardProps {
+  readOnly?: boolean;
   phone_name?: string;
   phone_number?: number;
   vip_number?: string | null;
@@ -26,6 +27,7 @@ interface NumberCardProps {
 }
 
 const NumberCard: React.FC<NumberCardProps> = ({
+  readOnly = false,
   phone_name,
   phone_number,
   vip_number,
@@ -69,44 +71,45 @@ const NumberCard: React.FC<NumberCardProps> = ({
           <div className="card-data data-vip_number">{vip_number}</div>
         </div>
 
-        <div className="card-buttons">
-          {editText && (
-            <button className="btn btn-success" onClick={update}>
-              {editText}
-            </button>
-          )}
+        {!readOnly && (
+          <div className="card-buttons">
+            {editText && (
+              <button className="btn btn-success" onClick={update}>
+                {editText}
+              </button>
+            )}
 
-          {canDeactivate ? (
-            <button className="btn btn-warning" onClick={onInActive}>
-              {deleteText || "Isključi"}
-            </button>
-          ) : (
-            <button
-              className="btn btn-secondary"
-              onClick={onActive}
-              disabled={isDeleted || isDisabled}
-              title={isDeleted ? "Related entity is deleted" : disabledReason}
-            >
-              {undeleteText || "Uključi"}
-            </button>
-          )}
+            {canDeactivate ? (
+              <button className="btn btn-warning" onClick={onInActive}>
+                {deleteText || "Isključi"}
+              </button>
+            ) : (
+              <button
+                className="btn btn-secondary"
+                onClick={onActive}
+                disabled={isDeleted || isDisabled}
+                title={isDeleted ? "Related entity is deleted" : disabledReason}
+              >
+                {undeleteText || "Uključi"}
+              </button>
+            )}
 
-          {toDeleteText && (
-            <button
-              className={`btn ${!canDeactivate ? "btn-danger" : "btn-secondary"}`}
-              onClick={toDelete}
-              disabled={canDeactivate}
-            >
-              {toDeleteText}
-            </button>
-          )}
-          {toReturn && (
-            <button className="btn btn-primary" onClick={onReturn}>
-              {returnText}
-            </button>
-          )}
-
-        </div>
+            {toDeleteText && (
+              <button
+                className={`btn ${!canDeactivate ? "btn-danger" : "btn-secondary"}`}
+                onClick={toDelete}
+                disabled={canDeactivate}
+              >
+                {toDeleteText}
+              </button>
+            )}
+            {toReturn && (
+              <button className="btn btn-primary" onClick={onReturn}>
+                {returnText}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
